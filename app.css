@@ -1,0 +1,114 @@
+:root{
+  --paper:#F4F8F6; --ink:#0B1F1A; --signal:#00B26A; --forest:#0F5E5A;
+  --forest-deep:#073B38; --mint:#6EE7B7; --lime:#C8FF6B; --sky:#2E8BFF;
+  --sky-soft:#BBE0FF; --ice:#E5F2EE; --coral:#FF7A59;
+  --grey:#5A6763; --lgrey:#9AA6A1; --line:#C9D6D0;
+  --sans:"Inter",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; display:flex; background:var(--ink); color:var(--ink);
+  font-family:var(--sans); font-size:14px; -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- rail ---------- */
+.rail{
+  width:340px; flex:0 0 340px; background:var(--paper);
+  display:flex; flex-direction:column; height:100vh;
+  border-right:1px solid var(--line);
+}
+.brand{padding:20px 22px 16px; border-bottom:1px solid var(--line)}
+.wordmark{display:block; font-size:20px; font-weight:800; letter-spacing:-.02em}
+.wordmark b{color:var(--signal)}
+.tool{display:block; margin-top:3px; font-family:var(--mono); font-size:10px;
+  text-transform:uppercase; letter-spacing:.16em; color:var(--grey)}
+
+.scroll{flex:1; overflow-y:auto; padding:4px 22px 20px}
+section{padding:18px 0 16px; border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+h2{margin:0 0 12px; font-family:var(--mono); font-size:10px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.16em; color:var(--signal)}
+
+label{display:block; margin-bottom:11px; font-size:12px; font-weight:600; color:var(--ink)}
+label.inline{display:flex; align-items:center; gap:8px; font-weight:500; margin-bottom:8px}
+.hint{font-weight:400; color:var(--lgrey); font-family:var(--mono); font-size:10px; margin-left:4px}
+
+input[type=text], select{
+  display:block; width:100%; margin-top:5px; padding:8px 10px;
+  font-family:var(--sans); font-size:13px; color:var(--ink);
+  background:#fff; border:1px solid var(--line); border-radius:8px;
+}
+input[type=text]:focus, select:focus{outline:2px solid var(--signal); outline-offset:1px; border-color:transparent}
+input[type=range]{width:100%; margin-top:8px; accent-color:var(--signal)}
+input[type=checkbox]{accent-color:var(--signal); width:15px; height:15px}
+
+/* colori */
+.swatches{display:flex; flex-wrap:wrap; gap:8px}
+.sw{width:30px; height:30px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0}
+.sw[aria-pressed="true"]{border-color:var(--ink); box-shadow:inset 0 0 0 2px var(--paper)}
+.sw:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+
+/* chips */
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 4px}
+.chip{display:inline-flex; align-items:center; gap:6px; padding:4px 6px 4px 10px;
+  background:var(--ice); border-radius:999px; font-size:11px; font-weight:600}
+.chip button{border:0; background:none; cursor:pointer; font-size:14px; line-height:1; color:var(--grey); padding:0 2px}
+.chip button:hover{color:var(--coral)}
+
+/* pick */
+.pickrow{display:flex; gap:8px; margin:12px 0 4px}
+.pick{flex:1; display:flex; align-items:center; gap:9px; padding:9px 10px; cursor:pointer;
+  background:#fff; border:1px solid var(--line); border-radius:10px; text-align:left; font-family:var(--sans)}
+.pick[aria-pressed="true"]{border-color:var(--signal); box-shadow:inset 0 0 0 1px var(--signal)}
+.dot{width:22px; height:22px; flex:0 0 22px; border-radius:50%; color:var(--paper);
+  font-family:var(--mono); font-size:11px; font-weight:700;
+  display:grid; place-items:center}
+.dotA{background:var(--signal)} .dotB{background:var(--ink)}
+.picklabel{font-size:11px; font-weight:600; line-height:1.25}
+.picklabel em{display:block; font-style:normal; font-weight:400; color:var(--grey);
+  font-family:var(--mono); font-size:10px; margin-top:1px;
+  max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.note{margin:6px 0 0; font-size:11px; color:var(--grey); line-height:1.45}
+
+/* pins */
+.pins{list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:6px}
+.pins li{display:flex; align-items:center; gap:8px; background:#fff;
+  border:1px solid var(--line); border-radius:9px; padding:6px 8px}
+.pins .n{width:20px; height:20px; flex:0 0 20px; border-radius:50%; background:var(--ink);
+  color:var(--paper); font-family:var(--mono); font-size:10px; font-weight:700; display:grid; place-items:center}
+.pins input{flex:1; min-width:0; border:0; font-size:12px; font-weight:600; padding:2px; background:none}
+.pins input:focus{outline:1px solid var(--signal); border-radius:4px}
+.pins button{border:0; background:none; cursor:pointer; color:var(--grey); font-size:15px; line-height:1}
+.pins button:hover{color:var(--coral)}
+
+/* buttons */
+button{font-family:var(--sans)}
+.ghost{width:100%; padding:9px; background:#fff; border:1px dashed var(--line);
+  border-radius:9px; font-size:12px; font-weight:600; color:var(--grey); cursor:pointer}
+.ghost[aria-pressed="true"]{border:1px solid var(--signal); color:var(--signal); border-style:solid}
+.actions{display:flex; gap:8px; padding:14px 22px; border-top:1px solid var(--line); background:var(--paper)}
+.primary,.secondary{flex:1; padding:11px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid transparent}
+.primary{background:var(--signal); color:var(--paper)}
+.primary:hover{background:var(--forest)}
+.secondary{background:transparent; color:var(--ink); border-color:var(--ink)}
+.secondary:hover{background:var(--ice)}
+button:focus-visible{outline:2px solid var(--signal); outline-offset:2px}
+
+/* stage */
+.stage{flex:1; min-width:0; display:flex; flex-direction:column; padding:18px 22px 22px}
+.stagehead{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px}
+.mono{font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:var(--mint)}
+.mono.dim{color:var(--lgrey); text-transform:none; letter-spacing:.04em}
+.canvas{flex:1; display:grid; place-items:center; min-height:0}
+.canvas svg{max-width:100%; max-height:100%; border-radius:6px; cursor:crosshair;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+
+@media (max-width:900px){
+  body{flex-direction:column; height:auto}
+  .rail{width:100%; flex:none; height:auto; border-right:0; border-bottom:1px solid var(--line)}
+  .scroll{max-height:none}
+  .stage{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}

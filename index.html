@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mappe RethinkMOB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<aside class="rail">
+  <header class="brand">
+    <span class="wordmark">Rethink<b>MOB</b></span>
+    <span class="tool">generatore mappe</span>
+  </header>
+
+  <div class="scroll">
+
+    <section>
+      <h2>Testi</h2>
+      <label>Occhiello
+        <input id="eyebrow" type="text" value="Opzione A · l'asse commerciale">
+      </label>
+      <label>Titolo
+        <input id="title" type="text" value="Viale Marconi">
+      </label>
+      <label>Sottotitolo <span class="hint">in alto a destra</span>
+        <input id="subtitle" type="text" value="Piazza Unione → via Socrate">
+      </label>
+    </section>
+
+    <section>
+      <h2>Colore</h2>
+      <div class="swatches" id="swatches"></div>
+    </section>
+
+    <section>
+      <h2>Percorso</h2>
+      <label>Rete
+        <select id="network">
+          <option value="road">Strade veicolari</option>
+          <option value="foot">Ciclopedonale e strade minori</option>
+        </select>
+      </label>
+
+      <label>Vincola alla strada <span class="hint">facoltativo</span>
+        <input id="streetInput" type="text" list="streetList" placeholder="Scrivi il nome e premi Invio">
+      </label>
+      <datalist id="streetList"></datalist>
+      <div class="chips" id="streetChips"></div>
+
+      <div class="pickrow">
+        <button class="pick" id="pickA" data-mode="A">
+          <span class="dot dotA">A</span>
+          <span class="picklabel">Partenza<em id="labA">nessuna</em></span>
+        </button>
+        <button class="pick" id="pickB" data-mode="B">
+          <span class="dot dotB">B</span>
+          <span class="picklabel">Arrivo<em id="labB">nessuno</em></span>
+        </button>
+      </div>
+      <p class="note" id="routeNote">Scegli un punto noto o clicca sulla mappa.</p>
+
+      <label>Punti noti
+        <select id="anchorSel"><option value="">—</option></select>
+      </label>
+    </section>
+
+    <section>
+      <h2>Punti di attivazione</h2>
+      <button class="ghost" id="pickPin">Aggiungi cliccando sulla mappa</button>
+      <ul class="pins" id="pinList"></ul>
+    </section>
+
+    <section>
+      <h2>Vista</h2>
+      <label class="inline"><input type="checkbox" id="showKm" checked> Mostra distanza</label>
+      <label class="inline"><input type="checkbox" id="showBuildings" checked> Mostra edifici</label>
+      <label class="inline"><input type="checkbox" id="showCycle" checked> Evidenzia ciclabili</label>
+      <label>Inquadratura <span class="hint" id="marginVal">30%</span>
+        <input id="margin" type="range" min="5" max="90" value="30">
+      </label>
+    </section>
+
+  </div>
+
+  <footer class="actions">
+    <button class="primary" id="dlSvg">Scarica SVG</button>
+    <button class="secondary" id="dlPng">Scarica PNG</button>
+  </footer>
+</aside>
+
+<main class="stage">
+  <div class="stagehead">
+    <span class="mono" id="status">Carico i dati…</span>
+    <span class="mono dim">Map data © OpenStreetMap contributors · ODbL</span>
+  </div>
+  <div class="canvas" id="canvas"></div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
