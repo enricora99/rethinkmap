@@ -109,7 +109,11 @@ button:focus-visible{outline:2px solid var(--signal); outline-offset:2px}
 .mono{font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:var(--mint)}
 .mono.dim{color:var(--lgrey); text-transform:none; letter-spacing:.04em}
 .canvas{flex:1; display:grid; place-items:center; min-height:0}
-.canvas svg{max-width:100%; max-height:100%; border-radius:6px; cursor:crosshair;
+/* aspect-ratio uguale a W/H in app.js. Senza, gli attributi width/height dell'SVG
+   tengono l'elemento alto 900 anche quando il disegno rimpicciolisce in larghezza,
+   e preserveAspectRatio lo centra lasciando due fasce vuote sopra e sotto. */
+.canvas svg{display:block; width:auto; height:auto; max-width:100%; max-height:100%;
+  aspect-ratio:16/9; border-radius:6px; cursor:crosshair;
   box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 
 @media (max-width:900px){
