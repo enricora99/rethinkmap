@@ -30,11 +30,15 @@ Per aggiornare qualcosa basta modificare il file su GitHub e salvare: il sito si
 
 **Scegli partenza e arrivo.** Due modi: dal menu *Punti noti*, che contiene i luoghi ricorrenti già georeferenziati, oppure premendo *Partenza* o *Arrivo* e cliccando sulla mappa. Il punto cliccato viene agganciato al nodo stradale più vicino, quindi il percorso parte sempre da una strada vera.
 
+**Fai passare il percorso dove vuoi.** I *punti di transito* sono tappe obbligate fra partenza e arrivo. Premi *Aggiungi cliccando sulla mappa* sotto quella voce e clicca: il punto si aggancia alla strada più vicina e il tracciato viene ricalcolato per passarci. Il percorso segue l'ordine dell'elenco, e le frecce a fianco di ogni riga lo cambiano: spostare una tappa ricalcola i chilometri. Servono quando la strada più breve non è quella che vuoi mostrare — un giro che tocca tre piazze, o un anello che torna al punto di partenza.
+
 **Vincola il percorso a una strada.** Nel campo *Vincola alla strada* scrivi il nome, per esempio `Viale Guglielmo Marconi`, e premi Invio. Il calcolo preferirà quella strada e ci resterà finché è possibile. Puoi aggiungerne più di una quando il percorso ne attraversa diverse. I nomi disponibili si autocompletano mentre scrivi.
 
 **Scegli la rete.** *Strade veicolari* per gli assi da chiudere al traffico. *Ciclopedonale e strade minori* per corse, pedalate e percorsi su ciclabile: è la modalità giusta per «La strada è di tutti».
 
-**Aggiungi i punti di attivazione.** Premi *Aggiungi cliccando sulla mappa* e clicca dove serve. Ogni punto prende un numero progressivo e un'etichetta modificabile. Sono le postazioni da assegnare agli sponsor.
+**Aggiungi i punti di attivazione.** Premi *Aggiungi cliccando sulla mappa* e clicca dove serve. Ogni punto prende un numero progressivo e un'etichetta modificabile, e anche questi si riordinano con le frecce. Sono le postazioni da assegnare agli sponsor.
+
+Attenzione a non confonderli con i punti di transito: le attivazioni sono solo segni sulla mappa, non toccano il tracciato né i chilometri, e non si agganciano alle strade — puoi metterle in piazza o sul marciapiede. Sulla mappa si distinguono a colpo d'occhio: i transiti sono anelli del colore d'accento, le attivazioni pallini scuri pieni.
 
 **Regola l'inquadratura** con il cursore: più basso è il valore, più il percorso riempie la mappa.
 

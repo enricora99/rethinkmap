@@ -81,7 +81,14 @@ input[type=checkbox]{accent-color:var(--signal); width:15px; height:15px}
 .pins input{flex:1; min-width:0; border:0; font-size:12px; font-weight:600; padding:2px; background:none}
 .pins input:focus{outline:1px solid var(--signal); border-radius:4px}
 .pins button{border:0; background:none; cursor:pointer; color:var(--grey); font-size:15px; line-height:1}
-.pins button:hover{color:var(--coral)}
+.pins .del:hover{color:var(--coral)}
+.pins li.via .n{background:var(--signal)}
+.pins .ord{display:flex; flex-direction:column; flex:0 0 auto}
+.pins .ord button{font-size:9px; padding:1px 3px}
+.pins .ord button:hover{color:var(--signal)}
+.pins .ord button:disabled{opacity:.25; pointer-events:none}
+
+.subhead{margin:16px 0 8px; font-size:12px; font-weight:600}
 
 /* buttons */
 button{font-family:var(--sans)}

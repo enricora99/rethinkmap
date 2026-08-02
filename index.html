@@ -89,6 +89,10 @@
       </div>
       <p class="note" id="routeNote">Scegli un punto noto o clicca sulla mappa.</p>
 
+      <div class="subhead">Punti di transito <span class="hint">il percorso ci passa</span></div>
+      <button class="ghost" id="pickVia">Aggiungi cliccando sulla mappa</button>
+      <ul class="pins" id="viaList"></ul>
+
       <label id="anchorRow">Punti noti
         <select id="anchorSel"><option value="">—</option></select>
       </label>
@@ -96,6 +100,7 @@
 
     <section>
       <h2>Punti di attivazione</h2>
+      <p class="note">Postazioni da segnare sulla mappa. Non spostano il percorso.</p>
       <button class="ghost" id="pickPin">Aggiungi cliccando sulla mappa</button>
       <ul class="pins" id="pinList"></ul>
     </section>

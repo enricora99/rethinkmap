@@ -10,7 +10,13 @@ const C = {
 };
 const SANS = "Inter, 'Helvetica Neue', Arial, sans-serif";
 const MONO = "'JetBrains Mono', 'SF Mono', Consolas, monospace";
-const W = 1600, H = 900, PAD = {l:70, r:70, t:150, b:120};
+const W = 1600, H = 900, PAD = {l:72, r:72, t:212, b:132};
+/* fasce verticali. La mappa è ritagliata con abbondanza oltre il riquadro
+   di inquadratura, così sfonda ai bordi senza toccare titolo e piè. */
+const HEAD_EYEBROW = 74, HEAD_TITLE = 134, HEAD_RULE = 172;
+const MAP_TOP = 192, MAP_BOT = H - 96;
+const FURN_Y = H - 128;
+const FOOT_RULE = H - 68, FOOT_TEXT = H - 40;
 const R = 6378137, SCALE = 100000;
 
 const CLASS_W = [4.2, 3.0, 2.0, 1.5, 1.3, 0.6, 0.7];
@@ -33,7 +39,7 @@ const state = {
   eyebrow:"", title:"", subtitle:"",
   accent: C.signal,
   network:"road", streets:[],
-  A:null, B:null, route:null, km:0,
+  A:null, B:null, vias:[], route:null, km:0,
   pins:[], pickMode:null,
   margin:0.30, showKm:true, showBuildings:true, showCycle:true
 };
@@ -170,7 +176,7 @@ function T(x,y,s,o={}){
 function buildSVG(){
   const s=[];
   s.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`);
-  s.push(`<defs><clipPath id="cp"><rect x="0" y="${PAD.t-40}" width="${W}" height="${H-PAD.t-PAD.b+90}"/></clipPath></defs>`);
+  s.push(`<defs><clipPath id="cp"><rect x="0" y="${MAP_TOP}" width="${W}" height="${MAP_BOT-MAP_TOP}"/></clipPath></defs>`);
   s.push(`<rect width="${W}" height="${H}" fill="${C.paper}"/>`);
 
   if(!D){
@@ -214,47 +220,63 @@ function buildSVG(){
     s.push(`<path d="${pathD(F,state.route)}" fill="none" stroke="${a}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`);
   }
 
+  /* tre famiglie di segni: estremi pieni, transiti ad anello (stanno sul
+     tracciato), attivazioni piene scure (stanno fuori dal tracciato) */
   const marks=[];
-  if(state.A) marks.push({p:state.A, lab:"Partenza", n:"A", term:true});
-  state.pins.forEach((pin,i)=>marks.push({p:pin.p, lab:pin.label, n:String(i+1)}));
-  if(state.B) marks.push({p:state.B, lab:"Arrivo", n:"B", term:true});
+  if(state.A) marks.push({p:state.A, lab:"Partenza", n:"A", kind:"term"});
+  state.vias.forEach((v,i)=>marks.push({p:v.p, lab:v.label, n:String(i+1), kind:"via"}));
+  if(state.B) marks.push({p:state.B, lab:"Arrivo", n:"B", kind:"term"});
+  state.pins.forEach((pin,i)=>marks.push({p:pin.p, lab:pin.label, n:String(i+1), kind:"pin"}));
   for(const m of marks){
-    const [x,y]=F.xy(m.p), r=m.term?21:17;
-    s.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r+4}" fill="${C.paper}"/>`);
-    s.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${m.term?a:C.ink}"/>`);
-    s.push(T(x, y+6, m.n, {size:m.term?17:15, fill:C.paper, font:MONO, weight:700, anchor:"middle"}));
-    s.push(T(x+30, y-4, m.lab, {size:19, weight:700}));
+    const [x,y]=F.xy(m.p);
+    const r = m.kind==="term" ? 21 : m.kind==="via" ? 16 : 15;
+    const cx=x.toFixed(1), cy=y.toFixed(1);
+    s.push(`<circle cx="${cx}" cy="${cy}" r="${r+4}" fill="${C.paper}"/>`);
+    if(m.kind==="via")
+      s.push(`<circle cx="${cx}" cy="${cy}" r="${r-2}" fill="${C.paper}" stroke="${a}" stroke-width="5"/>`);
+    else
+      s.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${m.kind==="term"?a:C.ink}"/>`);
+    s.push(T(x, y+(m.kind==="term"?7:5), m.n, {size:m.kind==="term"?17:14,
+      fill:m.kind==="via"?C.ink:C.paper, font:MONO, weight:700, anchor:"middle"}));
+    /* vicino al bordo destro l'etichetta si ribalta, così non esce dal foglio */
+    const flip = x > W-340;
+    s.push(T(flip ? x-(r+13) : x+(r+13), y-4, m.lab,
+      {size:19, weight:700, anchor:flip?"end":"start"}));
   }
   s.push(`</g>`);
 
-  s.push(T(PAD.l, 58, state.eyebrow, {size:16, fill:a, font:MONO, weight:700, sp:4, upper:true}));
-  s.push(T(PAD.l, 106, state.title, {size:44, weight:700}));
-  if(state.subtitle) s.push(T(W-PAD.r, 106, state.subtitle, {size:18, fill:C.grey, anchor:"end"}));
+  /* testata: occhiello e titolo a filo sinistro, sottotitolo a filo destro
+     sulla stessa linea di base del titolo, poi il filetto che stacca la mappa */
+  s.push(T(PAD.l, HEAD_EYEBROW, state.eyebrow, {size:16, fill:a, font:MONO, weight:700, sp:4, upper:true}));
+  s.push(T(PAD.l, HEAD_TITLE, state.title, {size:44, weight:700}));
+  if(state.subtitle) s.push(T(W-PAD.r, HEAD_TITLE, state.subtitle, {size:18, fill:C.grey, anchor:"end"}));
+  s.push(`<line x1="${PAD.l}" y1="${HEAD_RULE}" x2="${W-PAD.r}" y2="${HEAD_RULE}" stroke="${C.ink}" stroke-width="1" opacity="0.15"/>`);
 
   if(state.showKm && state.route){
-    const bx=W-PAD.r-190, by=PAD.t+6;
-    s.push(`<rect x="${bx}" y="${by}" width="190" height="72" rx="36" fill="${a}"/>`);
-    s.push(T(bx+95, by+48, (state.km/1000).toFixed(2)+" km", {size:34, fill:C.paper, weight:700, anchor:"middle"}));
+    const bw=190, bx=W-PAD.r-bw, by=MAP_TOP+26;
+    s.push(`<rect x="${bx}" y="${by}" width="${bw}" height="72" rx="36" fill="${a}"/>`);
+    s.push(T(bx+bw/2, by+48, (state.km/1000).toFixed(2)+" km", {size:34, fill:C.paper, weight:700, anchor:"middle"}));
   }
 
-  s.push(`<line x1="${PAD.l}" y1="${H-70}" x2="${W-PAD.r}" y2="${H-70}" stroke="${C.ink}" stroke-width="1" opacity="0.15"/>`);
-  s.push(T(PAD.l, H-42, "RethinkMOB", {size:18, weight:700}));
-  s.push(T(PAD.l+112, H-42, "· tracciato calcolato sulla rete stradale · da validare con gli uffici comunali", {size:14, fill:C.grey}));
-  s.push(T(W-PAD.r, H-42, "Map data © OpenStreetMap contributors · ODbL", {size:13, fill:C.lgrey, font:MONO, anchor:"end"}));
+  s.push(`<line x1="${PAD.l}" y1="${FOOT_RULE}" x2="${W-PAD.r}" y2="${FOOT_RULE}" stroke="${C.ink}" stroke-width="1" opacity="0.15"/>`);
+  s.push(T(PAD.l, FOOT_TEXT, "RethinkMOB", {size:18, weight:700}));
+  s.push(T(PAD.l+118, FOOT_TEXT, "· tracciato calcolato sulla rete stradale · da validare con gli uffici comunali", {size:14, fill:C.grey}));
+  s.push(T(W-PAD.r, FOOT_TEXT, "Map data © OpenStreetMap contributors · ODbL", {size:13, fill:C.lgrey, font:MONO, anchor:"end"}));
 
-  const nx=W-PAD.r-26, ny=PAD.t+130;
-  s.push(`<line x1="${nx}" y1="${ny}" x2="${nx}" y2="${ny-40}" stroke="${C.ink}" stroke-width="2"/>`);
-  s.push(`<path d="M ${nx},${ny-50} L ${nx-6},${ny-36} L ${nx+6},${ny-36} Z" fill="${C.ink}"/>`);
-  s.push(T(nx, ny+18, "N", {size:14, font:MONO, weight:700, anchor:"middle", sp:1}));
-
+  /* scala e rosa dei venti sulla stessa riga, agli estremi del margine */
   const mpp=F.mpp(focus[0][1]/SCALE);
   let t=500, px=t/mpp;
   for(const cand of [5000,2000,1000,500,250,100,50]){ const p=cand/mpp; if(p>=110&&p<=300){ t=cand; px=p; break; } }
-  const sx=PAD.l, sy=H-100;
+  const sx=PAD.l, sy=FURN_Y;
   s.push(`<line x1="${sx}" y1="${sy}" x2="${(sx+px).toFixed(1)}" y2="${sy}" stroke="${C.ink}" stroke-width="3"/>`);
   s.push(`<line x1="${sx}" y1="${sy-6}" x2="${sx}" y2="${sy+6}" stroke="${C.ink}" stroke-width="3"/>`);
   s.push(`<line x1="${(sx+px).toFixed(1)}" y1="${sy-6}" x2="${(sx+px).toFixed(1)}" y2="${sy+6}" stroke="${C.ink}" stroke-width="3"/>`);
   s.push(T(sx+px/2, sy+22, t<1000?`${t} m`:`${t/1000} km`, {size:14, font:MONO, weight:500, anchor:"middle", sp:1}));
+
+  const nx=W-PAD.r-7;
+  s.push(`<line x1="${nx}" y1="${sy}" x2="${nx}" y2="${sy-34}" stroke="${C.ink}" stroke-width="2"/>`);
+  s.push(`<path d="M ${nx},${sy-46} L ${nx-7},${sy-31} L ${nx+7},${sy-31} Z" fill="${C.ink}"/>`);
+  s.push(T(nx, sy+22, "N", {size:14, font:MONO, weight:700, anchor:"middle", sp:1}));
 
   s.push(`</svg>`);
   return {svg:s.join(""), F};
@@ -336,7 +358,10 @@ function afterLoad(names){
   });
   const row=$("#anchorRow");
   if(row) row.style.display = keys.length ? "" : "none";
+  /* i punti sono coordinate della vecchia area: cambiando base vanno azzerati */
   state.A=state.B=state.route=null;
+  state.vias=[]; state.pins=[];
+  renderVias(); renderPins();
   $("#labA").textContent="nessuna"; $("#labB").textContent="nessuno";
   say("Pronto");
   draw();
@@ -405,19 +430,41 @@ function onMapClick(e){
   }
   const {coord}=buildGraph();
   const snapped=coord.get(nearestNode(raw));
+  if(state.pickMode==="via"){
+    state.vias.push({p:snapped, label:"Transito "+(state.vias.length+1)});
+    setPick(null); renderVias(); recompute(); return;
+  }
   if(state.pickMode==="A"){ state.A=snapped; $("#labA").textContent="dalla mappa"; }
   else { state.B=snapped; $("#labB").textContent="dalla mappa"; }
   setPick(null); recompute();
 }
 
+/* Il percorso è la catena partenza → transiti (nell'ordine della lista) → arrivo.
+   Ogni tratta è un Dijkstra a sé: riordinare la lista cambia il tracciato. */
+function routeThrough(){
+  const nodes=[state.A, ...state.vias.map(v=>v.p), state.B].map(nearestNode);
+  const out=[];
+  for(let i=0;i<nodes.length-1;i++){
+    if(nodes[i]===nodes[i+1]) continue;
+    const leg=dijkstra(nodes[i], nodes[i+1]);
+    if(!leg) return null;
+    out.push(...(out.length ? leg.slice(1) : leg));
+  }
+  return out.length>1 ? out : null;
+}
+
 function recompute(){
-  if(!(state.A && state.B)){ draw(); return; }
+  if(!(state.A && state.B)){ state.route=null; draw(); return; }
   say("Calcolo il percorso…");
   setTimeout(()=>{
-    const path=dijkstra(nearestNode(state.A), nearestNode(state.B));
-    if(!path){ state.route=null; $("#routeNote").textContent="Nessun percorso fra questi due punti su questa rete."; }
-    else{ state.route=path; state.km=geoLen(path);
-      $("#routeNote").textContent=`Percorso di ${(state.km/1000).toFixed(2)} km su ${path.length} nodi.`; }
+    const path=routeThrough();
+    if(!path){ state.route=null; $("#routeNote").textContent="Nessun percorso su questa rete: prova a togliere un transito o a cambiare rete."; }
+    else{
+      state.route=path; state.km=geoLen(path);
+      const v=state.vias.length;
+      $("#routeNote").textContent=`Percorso di ${(state.km/1000).toFixed(2)} km su ${path.length} nodi`
+        + (v ? `, per ${v} punt${v===1?"o":"i"} di transito.` : ".");
+    }
     say("Pronto"); draw();
   },10);
 }
@@ -426,21 +473,43 @@ function setPick(mode){
   state.pickMode=mode;
   $("#pickA").setAttribute("aria-pressed", String(mode==="A"));
   $("#pickB").setAttribute("aria-pressed", String(mode==="B"));
+  $("#pickVia").setAttribute("aria-pressed", String(mode==="via"));
   $("#pickPin").setAttribute("aria-pressed", String(mode==="pin"));
   say(mode ? "Clicca sulla mappa" : "Pronto");
 }
 
+/* riga di lista condivisa da transiti e attivazioni: numero, etichetta,
+   frecce di riordino, rimozione. Dopo ogni modifica si ridisegna da capo,
+   così i numeri restano allineati alla posizione nell'elenco. */
+function listRow(item, i, arr, onChange, cls){
+  const li=document.createElement("li");
+  if(cls) li.className=cls;
+  const n=document.createElement("span"); n.className="n"; n.textContent=String(i+1);
+  const inp=document.createElement("input"); inp.value=item.label;
+  inp.addEventListener("input",()=>{ item.label=inp.value; draw(); });
+  const ord=document.createElement("span"); ord.className="ord";
+  [["↑",-1,"Sposta su",i===0],["↓",1,"Sposta giù",i===arr.length-1]].forEach(([g,d,tip,off])=>{
+    const b=document.createElement("button");
+    b.textContent=g; b.title=tip; b.disabled=off;
+    b.addEventListener("click",()=>{ [arr[i],arr[i+d]]=[arr[i+d],arr[i]]; onChange(); });
+    ord.append(b);
+  });
+  const del=document.createElement("button"); del.className="del"; del.textContent="×"; del.title="Rimuovi";
+  del.addEventListener("click",()=>{ arr.splice(i,1); onChange(); });
+  li.append(n, inp, ord, del);
+  return li;
+}
+
 function renderPins(){
   const ul=$("#pinList"); ul.innerHTML="";
-  state.pins.forEach((pin,i)=>{
-    const li=document.createElement("li");
-    const n=document.createElement("span"); n.className="n"; n.textContent=String(i+1);
-    const inp=document.createElement("input"); inp.value=pin.label;
-    inp.addEventListener("input",()=>{ pin.label=inp.value; draw(); });
-    const del=document.createElement("button"); del.textContent="×"; del.title="Rimuovi";
-    del.addEventListener("click",()=>{ state.pins.splice(i,1); renderPins(); draw(); });
-    li.append(n, inp, del); ul.append(li);
-  });
+  state.pins.forEach((pin,i)=>
+    ul.append(listRow(pin, i, state.pins, ()=>{ renderPins(); draw(); })));
+}
+
+function renderVias(){
+  const ul=$("#viaList"); ul.innerHTML="";
+  state.vias.forEach((v,i)=>
+    ul.append(listRow(v, i, state.vias, ()=>{ renderVias(); recompute(); }, "via")));
 }
 
 function renderChips(){
@@ -495,6 +564,7 @@ function bindInputs(){
 
   $("#pickA").addEventListener("click",()=>setPick(state.pickMode==="A"?null:"A"));
   $("#pickB").addEventListener("click",()=>setPick(state.pickMode==="B"?null:"B"));
+  $("#pickVia").addEventListener("click",()=>setPick(state.pickMode==="via"?null:"via"));
   $("#pickPin").addEventListener("click",()=>setPick(state.pickMode==="pin"?null:"pin"));
 
   $("#anchorSel").addEventListener("change",e=>{
@@ -546,7 +616,7 @@ function bindInputs(){
 
 /* ---------- avvio ---------- */
 bindInputs();
-renderChips(); renderPins(); draw();
+renderChips(); renderVias(); renderPins(); draw();
 
 fetch("data/pescara.json")
   .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
