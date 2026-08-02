@@ -10,11 +10,15 @@ Gira interamente nel browser. Nessun server, nessun login, nessuna installazione
 
 ## Pubblicare online in cinque minuti
 
-1. Su GitHub crea un repository nuovo, per esempio `mappe-rethinkmob`. Può essere pubblico o privato: con GitHub Pages su repo privato serve un piano a pagamento, quindi per il team la strada semplice è pubblico.
+Questo repository è `enricora99/rethinkmap`, pubblico. L'indirizzo da dare al team è `https://enricora99.github.io/rethinkmap/`.
+
+Se devi rifare la pubblicazione da zero, o replicarla altrove:
+
+1. Su GitHub crea un repository nuovo. Può essere pubblico o privato: con GitHub Pages su repo privato serve un piano a pagamento, quindi per il team la strada semplice è pubblico.
 2. Carica tutti i file di questa cartella mantenendo la struttura, con **Add file → Upload files**. Trascina anche la cartella `data`.
 3. Vai in **Settings → Pages**.
 4. Alla voce *Source* scegli **Deploy from a branch**, poi ramo `main` e cartella `/ (root)`. Salva.
-5. Dopo un paio di minuti l'indirizzo compare in cima alla stessa pagina, nella forma `https://<tuo-utente>.github.io/mappe-rethinkmob/`. Quello è il link da dare al team.
+5. Dopo un paio di minuti l'indirizzo compare in cima alla stessa pagina, nella forma `https://<tuo-utente>.github.io/<nome-repo>/`. Quello è il link da dare al team.
 
 Il file `.nojekyll` serve a impedire a GitHub di processare il sito come un blog Jekyll. Lascialo dov'è.
 
@@ -37,6 +41,33 @@ Per aggiornare qualcosa basta modificare il file su GitHub e salvare: il sito si
 **Esporta.** *SVG* per i deck, la stampa e qualsiasi ritocco successivo in Figma o Illustrator, perché resta vettoriale e modificabile. *PNG* a 3200×1800 per social e anteprime rapide.
 
 Nota sui font: l'SVG richiama Inter e JetBrains Mono. Se apri il file in Illustrator o Figma su una macchina dove non sono installati, i testi ripiegano su un font di sistema. Sono entrambi gratuiti su Google Fonts.
+
+---
+
+## Caricare qualsiasi città, non solo Pescara
+
+Nel pannello **Area** scrivi una città, una via o un indirizzo, scegli l'ampiezza del riquadro e premi *Cerca e scarica*. L'app trova il punto con Nominatim e scarica la base cartografica da Overpass, cioè direttamente da OpenStreetMap, al momento. Funziona ovunque nel mondo, senza preparare niente in anticipo.
+
+Alcune accortezze:
+
+- Riquadri grandi richiedono più tempo e possono andare in timeout. Parti da 2,5 km di lato e allarga solo se serve.
+- Overpass è un servizio pubblico e gratuito con limiti di traffico. Se ricevi un errore, aspetta un minuto e riprova: non è un guasto dell'app.
+- La base Pescara inclusa nel repository resta la più veloce, perché è già compressa e non richiede nessuna chiamata di rete. Le altre città si caricano al volo ma vanno riscaricate a ogni sessione.
+- Se una città ti serve spesso, conviene precompilarla con `tools/prep_data.py` e tenerla nel repository come la base di Pescara.
+
+L'intero dataset OpenStreetMap italiano pesa diversi gigabyte, quindi non è caricabile in un browser: per questo l'app scarica solo il riquadro che serve.
+
+---
+
+## Se compare «Non riesco a caricare i dati della mappa»
+
+Significa che `data/pescara.json` non è raggiungibile. Nell'ordine:
+
+1. **Il file non è stato caricato su GitHub.** Trascinando una cartella, spesso finisce dentro una sottocartella. Nella pagina principale del repository devi vedere `index.html` e `data` in radice.
+2. **Hai aperto `index.html` con un doppio clic dal computer.** Con l'indirizzo che inizia per `file://` il browser blocca la lettura dei file locali. Serve un indirizzo che inizi per `http://` o `https://`. Pubblicalo su Pages, oppure da terminale nella cartella lancia `python3 -m http.server` e apri `http://localhost:8000`.
+3. **Maiuscole diverse** fra il nome del file e il percorso.
+
+In ogni caso l'app resta usabile: cerca una città nel pannello *Area* e lavora sui dati scaricati al volo, oppure usa *Carica pescara.json* per selezionare il file dal tuo computer.
 
 ---
 

@@ -20,6 +20,31 @@
   <div class="scroll">
 
     <section>
+      <h2>Area</h2>
+      <label>Città, via o indirizzo
+        <input id="areaQuery" type="text" placeholder="Es. Pescara, oppure Bologna centro">
+      </label>
+      <label>Raggio
+        <select id="areaKm">
+          <option value="0.75">1,5 km di lato</option>
+          <option value="1.25" selected>2,5 km di lato</option>
+          <option value="2">4 km di lato</option>
+          <option value="3">6 km di lato · lento</option>
+        </select>
+      </label>
+      <div class="arearow">
+        <button class="primary small" id="areaSearch">Cerca e scarica</button>
+        <button class="secondary small" id="areaReload">Ricarica</button>
+      </div>
+      <p class="note" id="areaStatus">Carico la base locale…</p>
+      <p class="note" id="fileRow" style="display:none">
+        <label class="filelab">Carica pescara.json
+          <input id="fileInput" type="file" accept="application/json">
+        </label>
+      </p>
+    </section>
+
+    <section>
       <h2>Testi</h2>
       <label>Occhiello
         <input id="eyebrow" type="text" value="Opzione A · l'asse commerciale">
@@ -64,7 +89,7 @@
       </div>
       <p class="note" id="routeNote">Scegli un punto noto o clicca sulla mappa.</p>
 
-      <label>Punti noti
+      <label id="anchorRow">Punti noti
         <select id="anchorSel"><option value="">—</option></select>
       </label>
     </section>
